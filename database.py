@@ -1,0 +1,65 @@
+import sqlite3
+DATABASE_NAME= "trekking.db"
+
+def get_connection():
+    connection = sqlite3.connect(DATABASE_NAME) #Creating Database if it does'nt exist
+    connection.row_factory=sqlite3.Row # Default tuple, but .Row returns Dictionary
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+def initialize_database():
+    connection = get_connection()
+    curr = connection.cursor()
+
+
+    #Creating users table
+    curr.execute("""
+            CREATE TABLE IF NOT EXISTS users(
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 name TEXT NOT NULL,
+                 email TEXT UNIQUE NOT NULL,
+                 password TEXT NOT NULL,
+                 role TEXT NOT NULL
+                 CHECK(role IN('admin','staff','user')),
+                 approved INTEGER DEFAULT 0,
+                 blacklisted INTEGER DEFAULT 0
+                 )
+                 """)
+    
+
+    #Creating treks table
+    curr.execute("""
+            CREATE TABLE IF NOT EXISTS treks(
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 name TEXT NOT NULL,
+                 location TEXT NOT NULL,
+                 difficulty TEXT NOT NULL
+                 CHECK (difficulty IN ('Easy','Moderate','Hard')),
+                 duration INTEGER NOT NULL,
+                 available_slots INTEGER NOT NULL,
+                 assigned_staff_id INTEGER,
+                 status TEXT NOT NULL
+                 CHECK(status IN ('Pending', 'Approved', 'Open', 'Closed', 'Completed')),
+                 start_date TEXT NOT NULL,
+                 end_date TEXT NOT NULL,
+                 FOREIGN KEY (assigned_staff_id) REFERENCES users(id) 
+                 )
+                 """)
+    
+
+    #Creating bookings table
+    curr.execute("""
+            CREATE TABLE IF NOT EXISTS bookings(
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 user_id INTEGER NOT NULL,
+                 trek_id INTEGER NOT NULL,
+                 booking_date TEXT NOT NULL,
+                 status TEXT NOT NULL
+                 CHECK(status IN ('Booked', 'Cancelled', 'Completed')),
+                 FOREIGN KEY (user_id) REFERENCES users(id),
+                 FOREIGN KEY (trek_id) REFERENCES treks(id)
+                 )
+                 """)
+    
+    connection.commit()
+    connection.close()
