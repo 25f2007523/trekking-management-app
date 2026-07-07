@@ -63,3 +63,34 @@ def initialize_database():
     
     connection.commit()
     connection.close()
+
+
+
+
+def create_default_admin():
+
+    connection = get_connection()
+    curr=connection.cursor()
+
+    curr.execute("""
+            SELECT id 
+                 FROM users
+                 WHERE role ='admin'            
+    """)
+    admin = curr.fetchone()
+
+    if admin is None:
+        curr.execute("""
+                INSERT INTO users
+                     (name,email,password,role,approved)
+                     VALUES (?,?,?,?,?)
+                     """, (
+                         "Administrator",
+                         "admin@gotrek.com",
+                         "admin@123",
+                         "admin",
+                         1
+                     ))
+        connection.commit()
+    
+    connection.close()
