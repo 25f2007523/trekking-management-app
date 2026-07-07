@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Add Trek</title>
+</head>
+
+<body>
+
+    <h2>Add Trek</h2>
+
+    <form method="POST">
+
+        <label>Trek Name</label><br>
+        <input type="text" name="name" required>
+
+        <br><br>
+
+        <label>Location</label><br>
+        <input type="text" name="location" required>
+
+        <br><br>
+
+        <label>Difficulty</label><br>
+        <select name="difficulty">
+            <option value="Easy">Easy</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Hard">Hard</option>
+        </select>
+
+        <br><br>
+
+        <label>Duration (Days)</label><br>
+        <input type="number" name="duration" required>
+
+        <br><br>
+
+        <label>Available Slots</label><br>
+        <input type="number" name="available_slots" required>
+
+        <br><br>
+
+        <label>Start Date</label><br>
+        <input type="date" name="start_date" required>
+
+        <br><br>
+
+        <label>End Date</label><br>
+        <input type="date" name="end_date" required>
+
+        <br><br>
+
+        <button type="submit">Add Trek</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+
+</body>
+
+</html>

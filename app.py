@@ -1,5 +1,10 @@
-from flask import Flask, redirect, session
-from database import initialize_database, create_default_admin
+from flask import Flask, redirect, session, render_template, url_for, request
+from database import (
+    initialize_database,
+    create_default_admin,
+    get_admin_dashboard_data,
+    insert_trek
+)
 from auth import register_routes
 
 app = Flask(__name__)
@@ -9,28 +14,135 @@ app.secret_key = "trekking_management_secret_key"
 register_routes(app)
 
 
-@app.route("/")
-def home():
-    return redirect("/login")
-
-
-@app.route("/admin")
-def admin_dashboard():
+def check_admin_access():
 
     if "user_id" not in session:
-        return redirect("/login")
+        return redirect(url_for("login"))
 
     if session["role"] != "admin":
         return "Access Denied"
 
-    return "<h2>Admin Dashboard</h2>"
+    return None
 
+
+@app.route("/")
+def home():
+    return redirect(url_for("login"))
+
+
+# ==========================
+# Admin Dashboard
+# ==========================
+
+@app.route("/admin")
+def admin_dashboard():
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    dashboard = get_admin_dashboard_data()
+
+    return render_template(
+        "admin/dashboard.html",
+        name=session["name"],
+        total_treks=dashboard["total_treks"],
+        total_users=dashboard["total_users"],
+        total_staff=dashboard["total_staff"],
+        total_bookings=dashboard["total_bookings"]
+    )
+
+
+# ==========================
+# Add Trek
+# ==========================
+
+@app.route("/admin/add-trek", methods=["GET", "POST"])
+def add_trek():
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    if request.method == "POST":
+        name = request.form["name"]
+        location = request.form["location"]
+        difficulty = request.form["difficulty"]
+        duration = int(request.form["duration"])
+        available_slots = int(request.form["available_slots"])
+        start_date = request.form["start_date"]
+        end_date = request.form["end_date"]
+
+        insert_trek(
+            name,
+            location,
+            difficulty,
+            duration,
+            available_slots,
+            start_date,
+            end_date
+        )
+
+        return redirect(url_for("view_treks"))
+
+    return render_template("admin/add_trek.html")
+
+# ==========================
+# View Treks
+# ==========================
+
+@app.route("/admin/view-treks")
+def view_treks():
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    return "<h2>View Treks Page</h2>"
+
+
+# ==========================
+# Pending Staff
+# ==========================
+
+@app.route("/admin/pending-staff")
+def pending_staff():
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    return "<h2>Pending Staff Page</h2>"
+
+
+# ==========================
+# View Users
+# ==========================
+
+@app.route("/admin/users")
+def view_users():
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    return "<h2>Users Page</h2>"
+
+
+# ==========================
+# Staff Dashboard
+# ==========================
 
 @app.route("/staff")
 def staff_dashboard():
 
     if "user_id" not in session:
-        return redirect("/login")
+        return redirect(url_for("login"))
 
     if session["role"] != "staff":
         return "Access Denied"
@@ -38,11 +150,15 @@ def staff_dashboard():
     return "<h2>Staff Dashboard</h2>"
 
 
+# ==========================
+# User Dashboard
+# ==========================
+
 @app.route("/user")
 def user_dashboard():
 
     if "user_id" not in session:
-        return redirect("/login")
+        return redirect(url_for("login"))
 
     if session["role"] != "user":
         return "Access Denied"

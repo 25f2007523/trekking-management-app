@@ -94,3 +94,74 @@ def create_default_admin():
         connection.commit()
     
     connection.close()
+
+
+
+
+def get_admin_dashboard_data():
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("SELECT COUNT(*) FROM treks")
+    total_treks = curr.fetchone()[0]
+
+    curr.execute("SELECT COUNT(*) FROM users WHERE role='user'")
+    total_users = curr.fetchone()[0]
+
+    curr.execute("SELECT COUNT(*) FROM users WHERE role='staff'")
+    total_staff = curr.fetchone()[0]
+
+    curr.execute("SELECT COUNT(*) FROM bookings")
+    total_bookings = curr.fetchone()[0]
+
+    connection.close()
+
+    return {
+        "total_treks": total_treks,
+        "total_users": total_users,
+        "total_staff": total_staff,
+        "total_bookings": total_bookings
+    }
+
+
+
+def insert_trek(
+    name,
+    location,
+    difficulty,
+    duration,
+    available_slots,
+    start_date,
+    end_date
+):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        INSERT INTO treks
+        (
+            name,
+            location,
+            difficulty,
+            duration,
+            available_slots,
+            status,
+            start_date,
+            end_date
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        name,
+        location,
+        difficulty,
+        duration,
+        available_slots,
+        "Pending",
+        start_date,
+        end_date
+    ))
+
+    connection.commit()
+    connection.close()
