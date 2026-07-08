@@ -18,7 +18,7 @@
             <th>Difficulty</th>
             <th>Duration (in Days)</th>
             <th>Available Slots</th>
-            <th>Assigned Staff</th>
+            <th>Assigned Staff ID</th>
             <th>Status</th>
             <th>Start Date</th>
             <th>End Date</th>
@@ -41,8 +41,18 @@
             <td>{{ trek["end_date"] }}</td>
             <td>
                 <a href="{{ url_for('edit_trek', trek_id=trek['id']) }}">Edit</a>
+
                 |
-                <a href="{{ url_for('delete_trek_route', trek_id=trek['id']) }}">Delete</a>
+
+                <a href="{{ url_for('assign_staff', trek_id=trek['id']) }}">
+                    Assign Staff
+                </a>
+
+                |
+
+                <a href="{{ url_for('delete_trek_route', trek_id=trek['id']) }}">
+                    Delete
+                </a>
 </td>
 
             Delete

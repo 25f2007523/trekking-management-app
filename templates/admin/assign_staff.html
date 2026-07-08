@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Assign Staff</title>
+</head>
+
+<body>
+
+    <h2>Assign Staff</h2>
+
+    <form method="POST">
+
+        <label>Select Staff</label>
+
+        <br><br>
+
+        <select name="staff_id">
+
+            {% for member in staff %}
+
+            <option value="{{ member['id'] }}">
+                {{ member["name"] }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <br><br>
+
+        <button type="submit">
+            Assign Staff
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('view_treks') }}">
+        Back to View Treks
+    </a>
+
+</body>
+
+</html>

@@ -39,7 +39,7 @@ def initialize_database():
                  available_slots INTEGER NOT NULL,
                  assigned_staff_id INTEGER,
                  status TEXT NOT NULL
-                 CHECK(status IN ('Pending', 'Approved', 'Open', 'Closed', 'Completed')),
+                 CHECK (status IN ('Pending Staff','Pending Acceptance','Assigned','Started','Completed')),
                  start_date TEXT NOT NULL,
                  end_date TEXT NOT NULL,
                  FOREIGN KEY (assigned_staff_id) REFERENCES users(id) 
@@ -158,7 +158,7 @@ def insert_trek(
         difficulty,
         duration,
         available_slots,
-        "Pending",
+        "Pending Staff",
         start_date,
         end_date
     ))
@@ -254,6 +254,111 @@ def delete_trek(trek_id):
         DELETE FROM treks
         WHERE id = ?
     """, (trek_id,))
+
+    connection.commit()
+    connection.close()
+
+
+
+
+def get_pending_staff():
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT *
+        FROM users
+        WHERE role = ?
+        AND approved = ?
+    """, (
+        "staff",
+        0
+    ))
+
+    staff = curr.fetchall()
+
+    connection.close()
+
+    return staff
+
+
+
+
+def approve_staff(staff_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        UPDATE users
+        SET approved = ?
+        WHERE id = ?
+    """, (
+        1,
+        staff_id
+    ))
+
+    connection.commit()
+    connection.close()
+
+
+
+def get_all_users():
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT *
+        FROM users
+        ORDER BY role, name
+    """)
+
+    users = curr.fetchall()
+
+    connection.close()
+
+    return users
+
+
+def get_approved_staff():
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT *
+        FROM users
+        WHERE role = ?
+        AND approved = ?
+        ORDER BY name
+    """, (
+        "staff",
+        1
+    ))
+
+    staff = curr.fetchall()
+
+    connection.close()
+
+    return staff
+
+
+def assign_staff_to_trek(staff_id, trek_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        UPDATE treks
+        SET assigned_staff_id = ?,
+                 status= 'Pending Acceptance'
+        WHERE id = ?
+    """, (
+        staff_id,
+        trek_id
+    ))
 
     connection.commit()
     connection.close()

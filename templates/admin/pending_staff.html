@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Pending Staff</title>
+</head>
+
+<body>
+
+    <h2>Pending Staff Approval</h2>
+
+    {% if staff %}
+
+    <table border="1" cellpadding="8">
+
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Approve</th>
+        </tr>
+
+        {% for member in staff %}
+
+        <tr>
+
+            <td>{{ member["id"] }}</td>
+            <td>{{ member["name"] }}</td>
+            <td>{{ member["email"] }}</td>
+
+            <td>
+                <a href="{{ url_for('approve_staff_route', staff_id=member['id']) }}">
+                    Approve
+                </a>
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>No pending staff approval requests.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('admin_dashboard') }}">
+        Back to Dashboard
+    </a>
+
+</body>
+
+</html>

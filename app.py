@@ -7,7 +7,12 @@ from database import (
     get_all_treks,
     get_trek_by_id,
     update_trek,
-    delete_trek
+    delete_trek,
+    get_pending_staff,
+    approve_staff,
+    get_all_users,
+    get_approved_staff,
+    assign_staff_to_trek
 )
 from auth import register_routes
 
@@ -136,6 +141,33 @@ def edit_trek(trek_id):
         trek=trek
     )
 
+@app.route("/admin/assign-staff/<int:trek_id>", methods=["GET", "POST"])
+def assign_staff(trek_id):
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    if request.method == "POST":
+
+        staff_id = request.form["staff_id"]
+
+        assign_staff_to_trek(
+            staff_id,
+            trek_id
+        )
+
+        return redirect(url_for("view_treks"))
+
+    staff = get_approved_staff()
+
+    return render_template(
+        "admin/assign_staff.html",
+        staff=staff,
+        trek_id=trek_id
+    )
+
 #===========================
 # Delete Trek
 #===========================
@@ -183,7 +215,28 @@ def pending_staff():
     if response:
         return response
 
-    return "<h2>Pending Staff Page</h2>"
+    staff = get_pending_staff()
+
+    return render_template(
+        "admin/pending_staff.html",
+        staff=staff
+    )
+
+
+# =======================
+# Approval Route
+# =======================
+@app.route("/admin/approve-staff/<int:staff_id>")
+def approve_staff_route(staff_id):
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    approve_staff(staff_id)
+
+    return redirect(url_for("pending_staff"))
 
 
 # ==========================
@@ -198,7 +251,12 @@ def view_users():
     if response:
         return response
 
-    return "<h2>Users Page</h2>"
+    users = get_all_users()
+
+    return render_template(
+        "admin/view_users.html",
+        users=users
+    )
 
 
 # ==========================
