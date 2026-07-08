@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Edit Trek</title>
+</head>
+
+<body>
+
+    <h2>Edit Trek</h2>
+
+    <form method="POST">
+
+        <label>Trek Name</label><br>
+        <input
+            type="text"
+            name="name"
+            value="{{ trek['name'] }}"
+            required>
+
+        <br><br>
+
+        <label>Location</label><br>
+        <input
+            type="text"
+            name="location"
+            value="{{ trek['location'] }}"
+            required>
+
+        <br><br>
+
+        <label>Difficulty</label><br>
+
+        <select name="difficulty">
+
+            <option value="Easy"
+                {% if trek["difficulty"] == "Easy" %}selected{% endif %}>
+                Easy
+            </option>
+
+            <option value="Moderate"
+                {% if trek["difficulty"] == "Moderate" %}selected{% endif %}>
+                Moderate
+            </option>
+
+            <option value="Hard"
+                {% if trek["difficulty"] == "Hard" %}selected{% endif %}>
+                Hard
+            </option>
+
+        </select>
+
+        <br><br>
+
+        <label>Duration (Days)</label><br>
+        <input
+            type="number"
+            name="duration"
+            value="{{ trek['duration'] }}"
+            required>
+
+        <br><br>
+
+        <label>Available Slots</label><br>
+        <input
+            type="number"
+            name="available_slots"
+            value="{{ trek['available_slots'] }}"
+            required>
+
+        <br><br>
+
+        <label>Start Date</label><br>
+        <input
+            type="date"
+            name="start_date"
+            value="{{ trek['start_date'] }}"
+            required>
+
+        <br><br>
+
+        <label>End Date</label><br>
+        <input
+            type="date"
+            name="end_date"
+            value="{{ trek['end_date'] }}"
+            required>
+
+        <br><br>
+
+        <button type="submit">Update Trek</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('view_treks') }}">Back to View Treks</a>
+
+</body>
+
+</html>

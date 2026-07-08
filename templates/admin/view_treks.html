@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>View Treks</title>
+</head>
+
+<body>
+
+    <h2>All Treks</h2>
+
+    <table border="1" cellpadding="8">
+
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+            <th>Duration (in Days)</th>
+            <th>Available Slots</th>
+            <th>Assigned Staff</th>
+            <th>Status</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for trek in treks %}
+
+        <tr>
+
+            <td>{{ trek["id"] }}</td>
+            <td>{{ trek["name"] }}</td>
+            <td>{{ trek["location"] }}</td>
+            <td>{{ trek["difficulty"] }}</td>
+            <td>{{ trek["duration"] }}</td>
+            <td>{{ trek["available_slots"] }}</td>
+            <td>{{ trek["assigned_staff_id"] }}</td>
+            <td>{{ trek["status"] }}</td>
+            <td>{{ trek["start_date"] }}</td>
+            <td>{{ trek["end_date"] }}</td>
+            <td>
+                <a href="{{ url_for('edit_trek', trek_id=trek['id']) }}">Edit</a>
+                |
+                <a href="{{ url_for('delete_trek_route', trek_id=trek['id']) }}">Delete</a>
+</td>
+
+            Delete
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <br>
+
+    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+
+</body>
+
+</html>

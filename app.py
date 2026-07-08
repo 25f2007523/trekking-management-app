@@ -3,7 +3,11 @@ from database import (
     initialize_database,
     create_default_admin,
     get_admin_dashboard_data,
-    insert_trek
+    insert_trek,
+    get_all_treks,
+    get_trek_by_id,
+    update_trek,
+    delete_trek
 )
 from auth import register_routes
 
@@ -89,9 +93,67 @@ def add_trek():
 
     return render_template("admin/add_trek.html")
 
-# ==========================
+
+#===========================
+#Edit Treks
+#===========================
+
+@app.route("/admin/edit-trek/<int:trek_id>", methods=["GET", "POST"])
+def edit_trek(trek_id):
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    if request.method == "POST":
+
+        name = request.form["name"]
+        location = request.form["location"]
+        difficulty = request.form["difficulty"]
+        duration = int(request.form["duration"])
+        available_slots = int(request.form["available_slots"])
+        start_date = request.form["start_date"]
+        end_date = request.form["end_date"]
+
+        update_trek(
+            trek_id,
+            name,
+            location,
+            difficulty,
+            duration,
+            available_slots,
+            start_date,
+            end_date
+        )
+
+        return redirect(url_for("view_treks"))
+
+    trek = get_trek_by_id(trek_id)
+
+    return render_template(
+        "admin/edit_trek.html",
+        trek=trek
+    )
+
+#===========================
+# Delete Trek
+#===========================
+@app.route("/admin/delete-trek/<int:trek_id>")
+def delete_trek_route(trek_id):
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    delete_trek(trek_id)
+
+    return redirect(url_for("view_treks"))
+
+# ========================
 # View Treks
-# ==========================
+# ========================
 
 @app.route("/admin/view-treks")
 def view_treks():
@@ -101,7 +163,12 @@ def view_treks():
     if response:
         return response
 
-    return "<h2>View Treks Page</h2>"
+    treks = get_all_treks()
+
+    return render_template(
+        "admin/view_treks.html",
+        treks=treks
+    )
 
 
 # ==========================

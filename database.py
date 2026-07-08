@@ -165,3 +165,95 @@ def insert_trek(
 
     connection.commit()
     connection.close()
+
+
+
+
+def get_all_treks():
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT *
+        FROM treks
+        ORDER BY start_date
+    """)
+
+    treks = curr.fetchall()
+    connection.close()
+
+    return treks
+
+
+
+def get_trek_by_id(trek_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT *
+        FROM treks
+        WHERE id = ?
+    """, (trek_id,))
+    trek = curr.fetchone()
+
+    connection.close()
+
+    return trek
+
+
+
+def update_trek(
+    trek_id,
+    name,
+    location,
+    difficulty,
+    duration,
+    available_slots,
+    start_date,
+    end_date
+):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        UPDATE treks
+        SET
+            name = ?,
+            location = ?,
+            difficulty = ?,
+            duration = ?,
+            available_slots = ?,
+            start_date = ?,
+            end_date = ?
+        WHERE id = ?
+    """, (
+        name,
+        location,
+        difficulty,
+        duration,
+        available_slots,
+        start_date,
+        end_date,
+        trek_id
+    ))
+
+    connection.commit()
+    connection.close()
+
+
+def delete_trek(trek_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        DELETE FROM treks
+        WHERE id = ?
+    """, (trek_id,))
+
+    connection.commit()
+    connection.close()
