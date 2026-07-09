@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Staff Dashboard</title>
+</head>
+
+<body>
+
+    <h2>Welcome {{ name }}</h2>
+
+    <h3>Assigned Treks</h3>
+
+    {% if treks %}
+
+    <table border="1" cellpadding="8">
+
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Difficulty</th>
+            <th>Duration</th>
+            <th>Status</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Action</th>
+        </tr>
+
+        {% for trek in treks %}
+
+        <tr>
+
+            <td>{{ trek["id"] }}</td>
+            <td>{{ trek["name"] }}</td>
+            <td>{{ trek["location"] }}</td>
+            <td>{{ trek["difficulty"] }}</td>
+            <td>{{ trek["duration"] }}</td>
+            <td>{{ trek["status"] }}</td>
+            <td>{{ trek["start_date"] }}</td>
+            <td>{{ trek["end_date"] }}</td>
+
+            <td>
+
+                {% if trek["status"] == "Pending Acceptance" %}
+
+                    <a href="{{ url_for('staff_accept_trek', trek_id=trek['id']) }}">
+                        Accept
+                    </a>
+
+                {% elif trek["status"] == "Assigned" %}
+
+                    <a href="{{ url_for('staff_start_trek', trek_id=trek['id']) }}">
+                        Start Trek
+                    </a>
+
+                {% elif trek["status"] == "Started" %}
+
+                    <a href="{{ url_for('staff_complete_trek', trek_id=trek['id']) }}">
+                        Complete Trek
+                    </a>
+
+                {% else %}
+
+                    -
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>No treks assigned.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('logout') }}">
+        Logout
+    </a>
+
+</body>
+
+</html>

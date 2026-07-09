@@ -12,7 +12,9 @@ from database import (
     approve_staff,
     get_all_users,
     get_approved_staff,
-    assign_staff_to_trek
+    assign_staff_to_trek,
+    get_staff_treks,
+    update_trek_status
 )
 from auth import register_routes
 
@@ -272,7 +274,63 @@ def staff_dashboard():
     if session["role"] != "staff":
         return "Access Denied"
 
-    return "<h2>Staff Dashboard</h2>"
+    treks = get_staff_treks(session["user_id"])
+
+    return render_template(
+        "staff/dashboard.html",
+        name=session["name"],
+        treks=treks
+    )
+
+
+@app.route("/staff/accept/<int:trek_id>")
+def staff_accept_trek(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "staff":
+        return "Access Denied"
+
+    update_trek_status(
+        trek_id,
+        "Assigned"
+    )
+
+    return redirect(url_for("staff_dashboard"))
+
+@app.route("/staff/start/<int:trek_id>")
+def staff_start_trek(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "staff":
+        return "Access Denied"
+
+    update_trek_status(
+        trek_id,
+        "Started"
+    )
+
+    return redirect(url_for("staff_dashboard"))
+
+@app.route("/staff/complete/<int:trek_id>")
+def staff_complete_trek(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "staff":
+        return "Access Denied"
+
+    update_trek_status(
+        trek_id,
+        "Completed"
+    )
+
+    return redirect(url_for("staff_dashboard"))
+
 
 
 # ==========================

@@ -362,3 +362,42 @@ def assign_staff_to_trek(staff_id, trek_id):
 
     connection.commit()
     connection.close()
+
+
+
+
+def get_staff_treks(staff_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT *
+        FROM treks
+        WHERE assigned_staff_id = ?
+        ORDER BY start_date
+    """, (staff_id,))
+
+    treks = curr.fetchall()
+
+    connection.close()
+
+    return treks
+
+
+def update_trek_status(trek_id, status):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        UPDATE treks
+        SET status = ?
+        WHERE id = ?
+    """, (
+        status,
+        trek_id
+    ))
+
+    connection.commit()
+    connection.close()
