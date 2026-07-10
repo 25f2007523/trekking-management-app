@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import date
 DATABASE_NAME= "trekking.db"
 
 def get_connection():
@@ -401,3 +402,172 @@ def update_trek_status(trek_id, status):
 
     connection.commit()
     connection.close()
+
+
+def get_available_treks():
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT *
+        FROM treks
+        WHERE status = ?
+        ORDER BY start_date
+    """, ("Assigned",))
+
+    treks = curr.fetchall()
+
+    connection.close()
+
+    return treks
+
+
+def has_existing_booking(user_id, trek_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT id
+        FROM bookings
+        WHERE user_id = ?
+        AND trek_id = ?
+    """, (
+        user_id,
+        trek_id
+    ))
+
+    booking = curr.fetchone()
+
+    connection.close()
+
+    return booking is not None
+
+
+
+def create_booking(user_id, trek_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        INSERT INTO bookings
+        (
+            user_id,
+            trek_id,
+            booking_date,
+            status
+        )
+        VALUES (?, ?, ?, ?)
+    """, (
+        user_id,
+        trek_id,
+        date.today().isoformat(),
+        "Booked"
+    ))
+
+    curr.execute("""
+        UPDATE treks
+        SET available_slots = available_slots - 1
+        WHERE id = ?
+        """, (trek_id,))
+
+    connection.commit()
+    connection.close()
+
+
+
+
+def get_user_bookings(user_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT
+            bookings.id,
+            treks.name,
+            treks.location,
+            treks.start_date,
+            treks.end_date,
+            bookings.booking_date,
+            bookings.status
+        FROM bookings
+        JOIN treks
+        ON bookings.trek_id = treks.id
+        WHERE bookings.user_id = ?
+        ORDER BY treks.start_date
+    """, (user_id,))
+
+    bookings = curr.fetchall()
+
+    connection.close()
+
+    return bookings
+
+
+def cancel_booking(booking_id, user_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        UPDATE bookings
+        SET status = ?
+        WHERE id = ?
+        AND user_id = ?
+    """, (
+        "Cancelled",
+        booking_id,
+        user_id
+    ))
+    curr.execute("""
+        UPDATE treks
+        SET available_slots = available_slots + 1
+        WHERE id = (
+            SELECT trek_id
+            FROM bookings
+            WHERE id = ?
+    )
+""", (booking_id,))
+
+    connection.commit()
+    connection.close()
+
+
+def get_user_booked_treks(user_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT trek_id
+        FROM bookings
+        WHERE user_id = ?
+        AND status = 'Booked'
+    """, (user_id,))
+
+    booked = curr.fetchall()
+
+    connection.close()
+
+    return [row["trek_id"] for row in booked]
+
+
+def get_available_slots(trek_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT available_slots
+        FROM treks
+        WHERE id = ?
+    """, (trek_id,))
+
+    slots = curr.fetchone()["available_slots"]
+
+    connection.close()
+
+    return slots

@@ -14,7 +14,14 @@ from database import (
     get_approved_staff,
     assign_staff_to_trek,
     get_staff_treks,
-    update_trek_status
+    update_trek_status,
+    get_available_treks,
+    has_existing_booking,
+    create_booking,
+    get_user_bookings,
+    cancel_booking,
+    get_user_booked_treks,
+    get_available_slots
 )
 from auth import register_routes
 
@@ -346,8 +353,91 @@ def user_dashboard():
     if session["role"] != "user":
         return "Access Denied"
 
-    return "<h2>User Dashboard</h2>"
+    treks = get_available_treks()
+    booked_treks = get_user_booked_treks(session["user_id"])
+    
+    return render_template(
+        "user/dashboard.html",
+        name=session["name"],
+        treks=treks,
+        booked_treks=booked_treks
+    )
 
+# ==============================
+# Create Booking
+# ==============================
+@app.route("/user/book/<int:trek_id>")
+def book_trek(trek_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "user":
+        return "Access Denied"
+    
+    if get_available_slots(trek_id) == 0:
+
+        return render_template(
+            "user/dashboard.html",
+            name=session["name"],
+            treks=get_available_treks(),
+            booked_treks=get_user_booked_treks(session["user_id"]),
+            error="No slots available for this trek."
+        )
+
+    if has_existing_booking(
+        session["user_id"],
+        trek_id
+    ):
+        return render_template(
+    "user/dashboard.html",
+    name=session["name"],
+    treks=get_available_treks(),
+    booked_treks=get_user_booked_treks(session["user_id"]),
+    error="You have already booked this trek."
+    )
+
+    create_booking(
+        session["user_id"],
+        trek_id
+    )
+
+    return redirect(url_for("user_dashboard"))
+
+
+@app.route("/user/bookings")
+def my_bookings():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "user":
+        return "Access Denied"
+
+    bookings = get_user_bookings(session["user_id"])
+
+    return render_template(
+        "user/bookings.html",
+        bookings=bookings
+    )
+
+#===================
+# Cancel Booking
+#====================
+@app.route("/user/cancel-booking/<int:booking_id>")
+def cancel_booking_route(booking_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "user":
+        return "Access Denied"
+
+    cancel_booking(
+    booking_id,
+    session["user_id"])
+
+    return redirect(url_for("my_bookings"))
 
 if __name__ == "__main__":
     initialize_database()

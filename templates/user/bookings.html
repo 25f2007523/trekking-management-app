@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>My Bookings</title>
+</head>
+
+<body>
+
+    <h2>My Bookings</h2>
+
+    {% if bookings %}
+
+    <table border="1" cellpadding="8">
+
+        <tr>
+            <th>Booking ID</th>
+            <th>Trek Name</th>
+            <th>Location</th>
+            <th>Booking Date</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        {% for booking in bookings %}
+
+        <tr>
+
+            <td>{{ booking["id"] }}</td>
+            <td>{{ booking["name"] }}</td>
+            <td>{{ booking["location"] }}</td>
+            <td>{{ booking["booking_date"] }}</td>
+            <td>{{ booking["start_date"] }}</td>
+            <td>{{ booking["end_date"] }}</td>
+            <td>{{ booking["status"] }}</td>
+
+            <td>
+
+                {% if booking["status"] == "Booked" %}
+
+                <a href="{{ url_for('cancel_booking_route',
+                                    booking_id=booking['id']) }}">
+                    Cancel Booking
+                </a>
+
+                {% else %}
+
+                -
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>You have not booked any treks.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('user_dashboard') }}">
+        Back to Dashboard
+    </a>
+
+</body>
+
+</html>
