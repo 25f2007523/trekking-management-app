@@ -3,17 +3,83 @@
 
 <head>
     <title>Staff Dashboard</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 40px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #2c7be5;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #cccccc;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f8f8;
+        }
+
+        a {
+            text-decoration: none;
+            color: #2c7be5;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 25px;
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-    <h2>Welcome {{ name }}</h2>
+<div class="container">
+
+    <h1>Staff Dashboard</h1>
+
+    <div class="welcome">
+        <strong>Welcome, {{ name }}</strong>
+    </div>
 
     <h3>Assigned Treks</h3>
 
     {% if treks %}
 
-    <table border="1" cellpadding="8">
+    <table>
 
         <tr>
             <th>ID</th>
@@ -36,7 +102,29 @@
             <td>{{ trek["location"] }}</td>
             <td>{{ trek["difficulty"] }}</td>
             <td>{{ trek["duration"] }}</td>
-            <td>{{ trek["status"] }}</td>
+
+            <td>
+
+                {% if trek["status"] == "Completed" %}
+
+                    <span style="color:green;">
+                        {{ trek["status"] }}
+                    </span>
+
+                {% elif trek["status"] == "Started" %}
+
+                    <span style="color:blue;">
+                        {{ trek["status"] }}
+                    </span>
+
+                {% else %}
+
+                    {{ trek["status"] }}
+
+                {% endif %}
+
+            </td>
+
             <td>{{ trek["start_date"] }}</td>
             <td>{{ trek["end_date"] }}</td>
 
@@ -76,15 +164,19 @@
 
     {% else %}
 
-    <p>No treks assigned.</p>
+        <p>No treks assigned.</p>
 
     {% endif %}
 
-    <br>
+    <div class="footer">
 
-    <a href="{{ url_for('logout') }}">
-        Logout
-    </a>
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
 
 </body>
 

@@ -3,27 +3,104 @@
 
 <head>
     <title>User Dashboard</title>
-</head>
 
-{% if error %}
-<p style="color:red">{{ error }}</p>
-{% endif %}
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 40px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #2c7be5;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            border: 1px solid #cccccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f8f8;
+        }
+
+        a {
+            text-decoration: none;
+            color: #2c7be5;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 25px;
+        }
+
+        .footer a {
+            margin-right: 20px;
+        }
+
+    </style>
+
+</head>
 
 <body>
 
-    <h2>Welcome {{ name }}</h2>
+<div class="container">
+
+    <h1>User Dashboard</h1>
+
+    <div class="welcome">
+        <strong>Welcome, {{ name }}</strong>
+    </div>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
 
     <h3>Available Treks</h3>
 
     {% if treks %}
 
-    <table border="1" cellpadding="8">
+    <table>
 
         <tr>
             <th>Name</th>
             <th>Location</th>
             <th>Difficulty</th>
             <th>Duration</th>
+            <th>Available Slots</th>
             <th>Start Date</th>
             <th>End Date</th>
             <th>Action</th>
@@ -36,15 +113,27 @@
             <td>{{ trek["name"] }}</td>
             <td>{{ trek["location"] }}</td>
             <td>{{ trek["difficulty"] }}</td>
-            <td>{{ trek["duration"] }}</td>
+            <td>{{ trek["duration"] }} Days</td>
+            <td>{{ trek["available_slots"] }}</td>
             <td>{{ trek["start_date"] }}</td>
             <td>{{ trek["end_date"] }}</td>
 
             <td>
 
-                {% if trek["id"] in booked_treks %}           
-                    Booked
+                {% if trek["available_slots"] == 0 %}
+
+                    <span style="color:red;">
+                        Full
+                    </span>
+
+                {% elif trek["id"] in booked_treks %}
+
+                    <span style="color:green;">
+                        Booked
+                    </span>
+
                 {% else %}
+
                     <a href="{{ url_for('book_trek', trek_id=trek['id']) }}">
                         Book Trek
                     </a>
@@ -61,15 +150,24 @@
 
     {% else %}
 
-    <p>No treks available for booking.</p>
+        <p>No treks available.</p>
 
     {% endif %}
 
-    <br>
-    <ul>
-        <li><a href="{{ url_for('my_bookings') }}">My Bookings</a></li>
-        <li><a href="{{ url_for('logout') }}">Logout</a></li>
-    </ul>
+    <div class="footer">
+
+        <a href="{{ url_for('my_bookings') }}">
+            My Bookings
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
 </body>
 
 </html>
