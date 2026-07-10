@@ -2,12 +2,16 @@ import sqlite3
 from datetime import date
 DATABASE_NAME= "trekking.db"
 
+
+# Establish database connection
 def get_connection():
     connection = sqlite3.connect(DATABASE_NAME) #Creating Database if it does'nt exist
     connection.row_factory=sqlite3.Row # Default tuple, but .Row returns Dictionary
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
+
+# Create required database tables
 def initialize_database():
     connection = get_connection()
     curr = connection.cursor()
@@ -67,7 +71,7 @@ def initialize_database():
 
 
 
-
+# Create default admin account
 def create_default_admin():
 
     connection = get_connection()
@@ -98,7 +102,7 @@ def create_default_admin():
 
 
 
-
+# Fetch dashboard statistics
 def get_admin_dashboard_data():
 
     connection = get_connection()
@@ -127,6 +131,7 @@ def get_admin_dashboard_data():
 
 
 
+# Insert new trek
 def insert_trek(
     name,
     location,
@@ -169,7 +174,7 @@ def insert_trek(
 
 
 
-
+# Retrieve all treks
 def get_all_treks():
 
     connection = get_connection()
@@ -188,6 +193,7 @@ def get_all_treks():
 
 
 
+# Fetch trek by ID
 def get_trek_by_id(trek_id):
 
     connection = get_connection()
@@ -206,6 +212,8 @@ def get_trek_by_id(trek_id):
 
 
 
+
+# Update trek details
 def update_trek(
     trek_id,
     name,
@@ -246,6 +254,9 @@ def update_trek(
     connection.close()
 
 
+
+
+# Delete selected trek
 def delete_trek(trek_id):
 
     connection = get_connection()
@@ -262,6 +273,7 @@ def delete_trek(trek_id):
 
 
 
+# Retrieve pending staff
 def get_pending_staff():
 
     connection = get_connection()
@@ -285,7 +297,7 @@ def get_pending_staff():
 
 
 
-
+# Approve staff member
 def approve_staff(staff_id):
 
     connection = get_connection()
@@ -305,6 +317,7 @@ def approve_staff(staff_id):
 
 
 
+# Retrieve all users
 def get_all_users():
 
     connection = get_connection()
@@ -323,6 +336,8 @@ def get_all_users():
     return users
 
 
+
+# Retrieve approved staff
 def get_approved_staff():
 
     connection = get_connection()
@@ -346,6 +361,9 @@ def get_approved_staff():
     return staff
 
 
+
+
+# Assign staff to trek
 def assign_staff_to_trek(staff_id, trek_id):
 
     connection = get_connection()
@@ -367,6 +385,8 @@ def assign_staff_to_trek(staff_id, trek_id):
 
 
 
+
+# Retrieve staff treks
 def get_staff_treks(staff_id):
 
     connection = get_connection()
@@ -386,6 +406,8 @@ def get_staff_treks(staff_id):
     return treks
 
 
+
+# Update trek status
 def update_trek_status(trek_id, status):
 
     connection = get_connection()
@@ -404,6 +426,10 @@ def update_trek_status(trek_id, status):
     connection.close()
 
 
+
+
+
+# Retrieve bookable treks
 def get_available_treks():
 
     connection = get_connection()
@@ -423,6 +449,9 @@ def get_available_treks():
     return treks
 
 
+
+
+# Check duplicate booking
 def has_existing_booking(user_id, trek_id):
 
     connection = get_connection()
@@ -446,6 +475,8 @@ def has_existing_booking(user_id, trek_id):
 
 
 
+
+# Create new booking
 def create_booking(user_id, trek_id):
 
     connection = get_connection()
@@ -479,6 +510,8 @@ def create_booking(user_id, trek_id):
 
 
 
+
+# Retrieve user bookings
 def get_user_bookings(user_id):
 
     connection = get_connection()
@@ -507,6 +540,9 @@ def get_user_bookings(user_id):
     return bookings
 
 
+
+
+# Cancel existing booking
 def cancel_booking(booking_id, user_id):
 
     connection = get_connection()
@@ -536,6 +572,10 @@ def cancel_booking(booking_id, user_id):
     connection.close()
 
 
+
+
+
+# Retrieve booked trek IDs
 def get_user_booked_treks(user_id):
 
     connection = get_connection()
@@ -555,6 +595,10 @@ def get_user_booked_treks(user_id):
     return [row["trek_id"] for row in booked]
 
 
+
+
+
+# Check available slots
 def get_available_slots(trek_id):
 
     connection = get_connection()
@@ -573,6 +617,10 @@ def get_available_slots(trek_id):
     return slots
 
 
+
+
+
+# Block user account
 def blacklist_user(user_id):
 
     connection = get_connection()
@@ -588,6 +636,10 @@ def blacklist_user(user_id):
     connection.close()
 
 
+
+
+
+# Restore user account
 def unblacklist_user(user_id):
 
     connection = get_connection()
