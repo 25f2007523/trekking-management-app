@@ -21,7 +21,9 @@ from database import (
     get_user_bookings,
     cancel_booking,
     get_user_booked_treks,
-    get_available_slots
+    get_available_slots,
+    blacklist_user,
+    unblacklist_user,
 )
 from auth import register_routes
 
@@ -267,6 +269,35 @@ def view_users():
         users=users
     )
 
+
+#=========================
+# Blacklisting/Unblacklisting Users
+#=========================
+
+@app.route("/admin/blacklist-user/<int:user_id>")
+def blacklist_user_route(user_id):
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    blacklist_user(user_id)
+
+    return redirect(url_for("view_users"))
+
+
+@app.route("/admin/unblacklist-user/<int:user_id>")
+def unblacklist_user_route(user_id):
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    unblacklist_user(user_id)
+
+    return redirect(url_for("view_users"))
 
 # ==========================
 # Staff Dashboard

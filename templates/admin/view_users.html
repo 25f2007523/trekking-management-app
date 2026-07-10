@@ -3,9 +3,8 @@
 
 <head>
     <title>View Users</title>
-</head>
 
-<style>
+    <style>
 
         body {
             font-family: Arial, sans-serif;
@@ -22,14 +21,11 @@
             color: #2c3e50;
         }
 
-        .welcome {
-            margin-bottom: 25px;
-        }
-
         table {
             width: 100%;
             border-collapse: collapse;
             background: white;
+            margin-top: 20px;
         }
 
         th {
@@ -39,8 +35,8 @@
         }
 
         td {
-            padding: 10px;
             border: 1px solid #cccccc;
+            padding: 10px;
             text-align: center;
         }
 
@@ -64,22 +60,26 @@
 
     </style>
 
+</head>
 
 <body>
 
-    <h2>All Users</h2>
+<div class="container">
+
+    <h1>Registered Users</h1>
 
     {% if users %}
 
-    <table border="1" cellpadding="8">
+    <table>
 
         <tr>
             <th>ID</th>
             <th>Name</th>
             <th>Email</th>
             <th>Role</th>
-            <th>Approved</th>
-            <th>Blacklisted</th>
+            <th>Approval Status</th>
+            <th>Account Status</th>
+            <th>Action</th>
         </tr>
 
         {% for user in users %}
@@ -87,11 +87,82 @@
         <tr>
 
             <td>{{ user["id"] }}</td>
+
             <td>{{ user["name"] }}</td>
+
             <td>{{ user["email"] }}</td>
+
             <td>{{ user["role"] }}</td>
-            <td>{{ user["approved"] }}</td>
-            <td>{{ user["blacklisted"] }}</td>
+
+            <td>
+
+                {% if user["role"] == "staff" %}
+
+                    {% if user["approved"] == 1 %}
+
+                        <span style="color:green;">
+                            Approved
+                        </span>
+
+                    {% else %}
+
+                        <span style="color:orange;">
+                            Pending
+                        </span>
+
+                    {% endif %}
+
+                {% else %}
+
+                    -
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {% if user["blacklisted"] == 1 %}
+
+                    <span style="color:red;">
+                        Blacklisted
+                    </span>
+
+                {% else %}
+
+                    <span style="color:green;">
+                        Active
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {% if user["role"] == "user" %}
+
+                    {% if user["blacklisted"] == 1 %}
+
+                        <a href="{{ url_for('unblacklist_user_route', user_id=user['id']) }}">
+                            Remove Blacklist
+                        </a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('blacklist_user_route', user_id=user['id']) }}">
+                            Blacklist
+                        </a>
+
+                    {% endif %}
+
+                {% else %}
+
+                    -
+
+                {% endif %}
+
+            </td>
 
         </tr>
 
@@ -101,15 +172,19 @@
 
     {% else %}
 
-    <p>No users found.</p>
+        <p>No users found.</p>
 
     {% endif %}
 
-    <br>
+    <div class="footer">
 
-    <a href="{{ url_for('admin_dashboard') }}">
-        Back to Dashboard
-    </a>
+        <a href="{{ url_for('admin_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
 
 </body>
 

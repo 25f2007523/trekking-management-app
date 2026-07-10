@@ -571,3 +571,33 @@ def get_available_slots(trek_id):
     connection.close()
 
     return slots
+
+
+def blacklist_user(user_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        UPDATE users
+        SET blacklisted = 1
+        WHERE id = ?
+    """, (user_id,))
+
+    connection.commit()
+    connection.close()
+
+
+def unblacklist_user(user_id):
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        UPDATE users
+        SET blacklisted = 0
+        WHERE id = ?
+    """, (user_id,))
+
+    connection.commit()
+    connection.close()
