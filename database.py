@@ -1,7 +1,13 @@
 import sqlite3
 from datetime import date
+
+
 DATABASE_NAME= "trekking.db"
 
+
+# ======================================
+# Database Connection
+# ======================================
 
 # Establish database connection
 def get_connection():
@@ -10,6 +16,10 @@ def get_connection():
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
+
+# ======================================
+# Database Initialization
+# ======================================
 
 # Create required database tables
 def initialize_database():
@@ -70,7 +80,6 @@ def initialize_database():
     connection.close()
 
 
-
 # Create default admin account
 def create_default_admin():
 
@@ -100,6 +109,12 @@ def create_default_admin():
     
     connection.close()
 
+
+
+
+# ======================================
+# Admin Operations
+# ======================================
 
 
 # Fetch dashboard statistics
@@ -273,6 +288,10 @@ def delete_trek(trek_id):
 
 
 
+# ======================================
+# Staff Operations
+# ======================================
+
 # Retrieve pending staff
 def get_pending_staff():
 
@@ -427,6 +446,9 @@ def update_trek_status(trek_id, status):
 
 
 
+# ======================================
+# User Operations
+# ======================================
 
 
 # Retrieve bookable treks
@@ -617,6 +639,10 @@ def get_available_slots(trek_id):
     return slots
 
 
+
+# ======================================
+# User Management
+# ======================================
 
 
 
