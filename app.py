@@ -27,6 +27,7 @@ from database import (
 )
 from auth import register_routes
 
+# App setup
 app = Flask(__name__)
 
 app.secret_key = "trekking_management_secret_key"
@@ -34,6 +35,7 @@ app.secret_key = "trekking_management_secret_key"
 register_routes(app)
 
 
+# Access guard
 def check_admin_access():
 
     if "user_id" not in session:
@@ -50,10 +52,8 @@ def home():
     return redirect(url_for("login"))
 
 
-# ==========================
-# Admin Dashboard
-# ==========================
-
+# Admin routes
+# Dashboard
 @app.route("/admin")
 def admin_dashboard():
 
@@ -299,10 +299,8 @@ def unblacklist_user_route(user_id):
 
     return redirect(url_for("view_users"))
 
-# ==========================
-# Staff Dashboard
-# ==========================
-
+# Staff routes
+# Dashboard
 @app.route("/staff")
 def staff_dashboard():
 
@@ -371,10 +369,8 @@ def staff_complete_trek(trek_id):
 
 
 
-# ==========================
-# User Dashboard
-# ==========================
-
+# User routes
+# Dashboard
 @app.route("/user")
 def user_dashboard():
 
@@ -394,9 +390,8 @@ def user_dashboard():
         booked_treks=booked_treks
     )
 
-# ==============================
-# Create Booking
-# ==============================
+# Booking routes
+# Create booking
 @app.route("/user/book/<int:trek_id>")
 def book_trek(trek_id):
 
