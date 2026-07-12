@@ -100,7 +100,7 @@ def create_default_admin():
                      VALUES (?,?,?,?,?)
                      """, (
                          "Administrator",
-                         "admin@gotrek.com",
+                         "admin@gotrekking.com",
                          "admin@123",
                          "admin",
                          1
@@ -285,6 +285,33 @@ def delete_trek(trek_id):
     connection.commit()
     connection.close()
 
+
+# Retrieve all bookings
+def get_all_bookings():
+
+    connection = get_connection()
+    curr = connection.cursor()
+
+    curr.execute("""
+        SELECT
+            bookings.id,
+            users.name AS user_name,
+            treks.name AS trek_name,
+            bookings.booking_date,
+            bookings.status
+        FROM bookings
+        JOIN users
+        ON bookings.user_id = users.id
+        JOIN treks
+        ON bookings.trek_id = treks.id
+        ORDER BY bookings.booking_date DESC
+    """)
+
+    bookings = curr.fetchall()
+
+    connection.close()
+
+    return bookings
 
 
 

@@ -24,6 +24,7 @@ from database import (
     get_available_slots,
     blacklist_user,
     unblacklist_user,
+    get_all_bookings
 )
 from auth import register_routes
 
@@ -214,6 +215,7 @@ def view_treks():
     )
 
 
+
 # ==========================
 # Pending Staff
 # ==========================
@@ -267,6 +269,26 @@ def view_users():
     return render_template(
         "admin/view_users.html",
         users=users
+    )
+
+
+# ==========================
+# View All Bookings
+# ==========================
+
+@app.route("/admin/bookings")
+def view_bookings():
+
+    response = check_admin_access()
+
+    if response:
+        return response
+
+    bookings = get_all_bookings()
+
+    return render_template(
+        "admin/view_bookings.html",
+        bookings=bookings
     )
 
 
